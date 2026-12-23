@@ -703,13 +703,13 @@ ROOMS.password=(g,B,opt)=>{const X0=-RW/2,all=shuf(Object.keys(SYM)),ds=shuf([1,
  return{say:"فتّش الأول، وكل حاجة هتوصّلك للي بعدها. وفيه حاجة مش هتبان بسهولة.",rects:[[SX-.75,SZ-.55,SX+.75,SZ+.55]],inlay:(x,U,x0,z0)=>{x.strokeStyle="#c4553f";x.lineWidth=.09*U;x.globalAlpha=.75;x.lineJoin="round";x.beginPath();at.forEach(([a,b],i)=>x[i?"lineTo":"moveTo"]((a-x0)*U,(b-z0)*U));x.closePath();x.stroke();x.globalAlpha=1;for(const[q,a,b]of marks)carve(x,q,(a-x0)*U,(b-z0)*U,.6*U,9)},
   step(dt){if(L.look)L.look.t-=dt;bob();fl.forEach((f,i)=>{f.v=near(f.v,on[i],9,dt);const w=f.v*(.9+.12*sin(S.t*12+f.k));f.f.scale.set(.62*w+.001,.95*w+.001,1);f.f.position.y=.82+.4*w;f.q.material.opacity=.6*w});beam.rotation.x=near(beam.rotation.x,clamp((sc.sum()-sc.goal)/16,-1,1)*.24,5,dt)}}};
 
-/* --- a round picture cut into rings. Turning a ring drags the next one out with it --- */
+/* --- a round picture cut into rings. Each ring turns by itself --- */
 function ringsMake(then){const N=4,Q=6,R=[52,96,140,184],pic=canv(400,400)[0],x0=pic.getContext("2d");x0.fillStyle=gleam(x0,"#ffe3a6","#eaa85a",0,250);x0.fillRect(0,0,400,400);x0.fillStyle="#c4553f";x0.beginPath();x0.arc(290,105,42,0,7);x0.fill();for(const[a,b,h,c,d]of[[135,120,170,"#d79c48","#a9682f"],[262,90,104,"#cf8d55","#9c5a35"]]){x0.fillStyle=c;x0.beginPath();x0.moveTo(a-b,262);x0.lineTo(a,262-h);x0.lineTo(a+b,262);x0.fill();x0.fillStyle=d;x0.beginPath();x0.moveTo(a+b*.4,262);x0.lineTo(a,262-h);x0.lineTo(a+b,262);x0.fill()}x0.fillStyle="#357a9f";x0.fillRect(0,260,400,140);x0.fillStyle="#7a4426";x0.beginPath();x0.moveTo(110,296);x0.quadraticCurveTo(200,358,306,290);x0.quadraticCurveTo(204,326,110,296);x0.fill();x0.fillRect(196,186,8,130);x0.fillStyle="#fff3d6";x0.beginPath();x0.moveTo(210,192);x0.lineTo(276,282);x0.lineTo(210,288);x0.fill();x0.strokeStyle="#8fd0e4";x0.lineWidth=6;for(const[a,b]of[[60,330],[230,350],[120,365],[300,325]]){x0.beginPath();x0.moveTo(a,b);x0.quadraticCurveTo(a+16,b-10,a+32,b);x0.quadraticCurveTo(a+48,b+10,a+64,b);x0.stroke()}
- const r=[0,0,0,0],miss=1+floor(rng()*2),sol=[];const o={title:"الرسمة الدايرة",r,miss,has:0,show:[0,0,0,0],text:()=>o.done?"الرسمة كملت، والشباك بيفتح!":"دوس على أي حلقة تلف. خلّي الرسمة تكمل.",turn(i){r[i]=(r[i]+1)%Q;if(i<N-1)r[i+1]=(r[i+1]+1)%Q},
+ const r=[0,0,0,0],miss=1+floor(rng()*2),sol=[];const o={title:"الرسمة الدايرة",r,miss,has:0,show:[0,0,0,0],text:()=>o.done?"الرسمة كملت، والشباك بيفتح!":"دوس على أي حلقة تلف. خلّي الرسمة تكمل.",turn(i){r[i]=(r[i]+1)%Q},
  draw(x){const X=360,Y=260;x.fillStyle="#8a5437";x.beginPath();x.arc(X,Y,204,0,7);x.fill();x.fillStyle="#e0a33a";x.beginPath();x.arc(X,Y,197,0,7);x.fill();for(let i=N-1;i>=0;i--){x.save();x.beginPath();x.arc(X,Y,R[i],0,7);x.clip();if(i==miss&&!o.has){x.fillStyle="#2b1a22";x.fillRect(X-200,Y-200,400,400)}else{x.translate(X,Y);x.rotate(o.show[i]*2*PI/Q);x.drawImage(pic,-200,-200)}x.restore();x.lineWidth=6;x.strokeStyle=o.done?"#17817a":"#6b3d2a";x.beginPath();x.arc(X,Y,R[i],0,7);x.stroke()}},
- down(a,b){if(o.done||!o.has)return;const d=Math.hypot(a-360,b-260),i=R.findIndex(q=>d<q);if(i<0)return;const s0=[...r];o.turn(i);sfx.turn();const from=s0.map(v=>v),to=r.map((v,k)=>k==i||k==i+1?from[k]+1:from[k]);if(r.every(v=>!v))o.done=1;const l=L;o.an=(o.an||0)+1;const id=o.an;L.fx.push({t:0,d:.22,f:q=>{if(id!=o.an&&q<1)return;if(id==o.an){o.show=from.map((v,k)=>mix(v,to[k],ss(0,1,q)));if(q>=1)o.show=[...r];if(bx===o&&mode=="panel")drawBox()}}});if(o.done){sfx.find();doneBox(o,1200,then)}}};
- /* begin a few turns away from whole: 2 to 5 on every ring, counted backwards */
- do{r.fill(0);sol.length=0;for(let i=0;i<N;i++){const n=1+floor(rng()*4);sol.push(n);for(let k=0;k<Q-n;k++)o.turn(i)}}while(r.filter(v=>v).length<3);o.sol=sol;o.show=[...r];
+ down(a,b){if(o.done||!o.has)return;const d=Math.hypot(a-360,b-260),i=R.findIndex(q=>d<q);if(i<0)return;const s0=[...r];o.turn(i);sfx.turn();const from=s0.map(v=>v),to=r.map((v,k)=>k==i?from[k]+1:from[k]);if(r.every(v=>!v))o.done=1;const l=L;o.an=(o.an||0)+1;const id=o.an;L.fx.push({t:0,d:.22,f:q=>{if(id!=o.an&&q<1)return;if(id==o.an){o.show=from.map((v,k)=>mix(v,to[k],ss(0,1,q)));if(q>=1)o.show=[...r];if(bx===o&&mode=="panel")drawBox()}}});if(o.done){sfx.find();doneBox(o,1200,then)}}};
+ /* every ring starts 2 to 5 turns from whole, and at least three of them stand differently */
+ do{r.fill(0);sol.length=0;for(let i=0;i<N;i++){const n=2+floor(rng()*4);sol.push(n);r[i]=Q-n}}while(new Set(r).size<3);o.sol=sol;o.show=[...r];
  delete iconC.ring;ICONS.ring=x=>{x.translate(80,80);const k=66/R[miss];x.save();x.beginPath();x.arc(0,0,66,0,7);x.arc(0,0,R[miss-1]*k,0,7,true);x.clip();x.scale(k,k);x.drawImage(pic,-200,-200);x.restore();x.lineWidth=5;x.strokeStyle="#4a2b26";for(const q of[66,R[miss-1]*k]){x.beginPath();x.arc(0,0,q,0,7);x.stroke()}};return o}
 
 /* --- mirrors: ring > round picture opens the sun window > two mirrors for the empty stands > light paints four signs > door --- */
@@ -1051,17 +1051,19 @@ const NETS={
   return{send:m=>{if(ok&&ws.readyState==1)put(topic,"broadcast",{type:"broadcast",event:"s",payload:m})},close(){dead=true;clearInterval(beat);setTimeout(()=>ws.close(),250)},ok:()=>ok}}};
 const netKind=()=>window.mazeNet||(LINK.url?"live":"");
 
-let race=null;const ME=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("");
+/* raise it whenever a change makes the same seed build something else: two phones must run the same version */
+const VER=2;let race=null;const ME=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("");
 const el=()=>(Date.now()-race.t0)/1000,rival=()=>race?.opp,rName=()=>{const o=rival();return!o?"صاحبك":o.h==CAST[ci].id?"صاحبك":CAST.find(c=>c.id==o.h).name},fem=(m,f)=>{const o=rival();return o&&FEM[o.h]&&o.h!=CAST[ci].id?f:m};
 const face=(e,h)=>{e.style.backgroundImage=h?`url(${FACE[h]})`:"";e.textContent=h?"":"؟"};
 /* never trust what arrives: keep only the fields we know, in the range we expect */
-function clean(m){if(!m||typeof m!="object"||typeof m.id!="string"||!m.id||m.id.length>32||!FACE[m.h])return null;const n=(v,a,b)=>clamp(+v||0,a,b),o={id:m.id,h:m.h,host:m.host?1:0,ph:["lobby","run"].includes(m.ph)?m.ph:"lobby",n:floor(n(m.n,0,1e6)),leg:floor(n(m.leg,0,2)),room:m.room?1:0,k:floor(n(m.k,0,20)),K:floor(n(m.K,1,20)),open:m.open?1:0,p:n(m.p,0,3),fin:n(m.fin,0,1e5),el:n(m.el,-10,1e5),bye:m.bye?1:0,mate:typeof m.mate=="string"?m.mate.slice(0,32):""};
+function clean(m){if(!m||typeof m!="object"||typeof m.id!="string"||!m.id||m.id.length>32||!FACE[m.h])return null;const n=(v,a,b)=>clamp(+v||0,a,b),o={v:floor(n(m.v,0,1e6)),id:m.id,h:m.h,host:m.host?1:0,ph:["lobby","run"].includes(m.ph)?m.ph:"lobby",n:floor(n(m.n,0,1e6)),leg:floor(n(m.leg,0,2)),room:m.room?1:0,k:floor(n(m.k,0,20)),K:floor(n(m.K,1,20)),open:m.open?1:0,p:n(m.p,0,3),fin:n(m.fin,0,1e5),el:n(m.el,-10,1e5),bye:m.bye?1:0,mate:typeof m.mate=="string"?m.mate.slice(0,32):""};
   if(Number.isInteger(m.seed)&&m.seed>=0&&m.seed<=1e9&&Array.isArray(m.plan)&&m.plan.length==3&&m.plan.every(r=>Object.hasOwn(ROOMS,r))){o.seed=m.seed;o.plan=[...m.plan]}return o}
 function hear(raw){const m=clean(raw),r=race;if(!m||!r||m.id==ME)return;const o=r.opp;
   if(o&&o.id!=m.id&&!o.gone)return;                                  /* a third phone cannot push in */
   if(m.bye){if(o?.id==m.id){o.gone=1;alertBar(`${rName()} ${fem("خرج","خرجت")} من السباق.`,1);if(r.ph=="lobby")r.opp=null;lobbyUI()}return}
   if(m.mate&&m.mate!=ME&&!r.host){r.note="السباق ده فيه اتنين خلاص.";lobbyUI();return}
   if(m.host==r.host)return;
+  if(m.v!=VER){r.note=m.v<VER?"صاحبك فاتح نسخة قديمة. يقفل الصفحة ويفتح اللينك تاني.":"إنت فاتح نسخة قديمة. اقفل الصفحة وافتح اللينك تاني.";lobbyUI();return}
   r.note="";const old=o?.id==m.id?o:null;r.opp={...m,seen:Date.now(),far:0,lead:old?.lead};if(!old){r.sent=0;if(r.ph=="lobby")sfx.find()}
   if(!r.host&&m.n>r.n&&m.plan&&m.ph=="run"&&!m.fin){r.n=m.n;begin(m.seed,m.plan,m.el)}
   if(old&&r.ph=="run"&&m.n==r.n)news(old,m);if(old?.far)alertBar(`${rName()} ${fem("رجع","رجعت")}.`);
@@ -1084,7 +1086,7 @@ function beat(){const r=race;if(!r)return;const now=Date.now(),o=r.opp;
   if(o&&!o.gone){const q=now-o.seen;if(q>9000&&!o.far){o.far=1;if(r.ph=="run")alertBar(`النت بطيء عند ${rName()}.`);else{r.opp=null;lobbyUI()}}}
   if(r.ph=="run"&&o&&o.n==r.n&&!o.fin&&!r.fin){const d=r.me.p-o.p,l=d>.06?1:d<-.06?-1:0;if(l&&l!=o.lead){if(o.lead&&now-(r.leadT||0)>9000){r.leadT=now;alertBar(l>0?`سبقت ${rName()}!`:`${rName()} ${fem("سبقك","سبقتك")}!`,l<0)}o.lead=l}}
   if(r.lose&&["play","panel","pause"].includes(mode)){r.lose=0;r.told=1;joy=null;path=null;$("stick").hidden=true;mode="pause";$("lost").querySelector("h2").textContent=`${rName()} ${fem("وصل","وصلت")} الأول`;$("lost").querySelector("p").textContent=`الوقت ${fmt(o.fin)}. ${r.me.room?`إنت كنت في الأوضة ${NTH[r.me.leg]}${r.me.k?`، وحليت ${ar(r.me.k)} من ${ar(r.me.K)}`:""}.`:`إنت كنت في المتاهة ${NTH[r.me.leg]}.`}`;face($("lost").querySelector("i"),o.h);show("lost");sfx.bad()}
-  const m={id:ME,h:CAST[ci].id,host:r.host,ph:r.ph,n:r.n,...r.me,fin:r.fin||0,mate:o&&!o.gone?o.id:""};if(r.host&&r.ph=="run"){m.seed=r.seed;m.plan=r.plan}
+  const m={v:VER,id:ME,h:CAST[ci].id,host:r.host,ph:r.ph,n:r.n,...r.me,fin:r.fin||0,mate:o&&!o.gone?o.id:""};if(r.host&&r.ph=="run"){m.seed=r.seed;m.plan=r.plan}
   const sig=JSON.stringify([m,r.net.ok()]).replace(/"p":([\d.]+)/,(_,v)=>'"p":'+(+v).toFixed(2));if(sig!=r.sig&&now-r.sent>240||now-r.sent>2500){r.sig=sig;r.sent=now;if(r.ph=="run")m.el=el();r.net.send(m)}
   if(r.ph=="lobby")lobbyUI();bar()}
 setInterval(beat,250);
